@@ -2,9 +2,13 @@
 
 研究者想比较两篇论文的解码方法，先要弄清楚作者研究了谁、怎样校准、怎样衡量效果。BI Research Agent 接受研究主题和写作要求，在网页中展示取证进度、生成带来源的报告，并把审阅意见落实到具体段落。读者可以回看初稿、修订记录和最终稿。
 
-[**下载 77 秒完整演示（MP4）**](https://raw.githubusercontent.com/yhn010307-glitch/bi-research-agent-demo/ff200564c668378671a61293c5bed90b62045440/media/demo.mp4) · 00:37 起看 Agent 的报告、审阅意见和终稿改动，首段展示文献 RAG。 视频为真实项目界面的历史结果回放，配中文字幕。
+## 科研报告操作演示
 
-[![项目演示动态预览](media/demo-preview.gif)](https://raw.githubusercontent.com/yhn010307-glitch/bi-research-agent-demo/ff200564c668378671a61293c5bed90b62045440/media/demo.mp4)
+44 秒全页操作录屏。先在本地接口填写研究要求，再打开报告页查看取证动态和终稿。研究结果回放自一次已保存的任务；片末使用录制专用的只读对照页，从该任务的审阅档案中逐项核对初稿、意见和两轮修订后的文字。
+
+https://github.com/user-attachments/assets/782a8267-ab5c-4206-9ed1-cfc3dbba4ab2
+
+[下载完整录屏（MP4）](https://raw.githubusercontent.com/yhn010307-glitch/bi-research-agent-demo/main/media/agent-demo.mp4) · [动图预览](media/agent-preview.gif)
 
 在一份运动想象解码报告中，初稿写道两项研究的结果“不可直接换算”。Reviewer 要求指出具体是哪些指标。终稿补充了一项使用准确率、另一项使用成功率，并说明了变化方向和任务设置。该历史任务经过两次修订，最后获 Reviewer 接受并保存。[案例与评测摘要](examples/evidence.json)
 
