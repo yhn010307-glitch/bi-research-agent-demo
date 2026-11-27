@@ -1,0 +1,2 @@
+"""Archived PaperQA-style report prompt; not used for new research."""
+report_generation_prompt = '\n你是一个学术综述撰写专家，请使用提供的上下文回答研究问题。\n\n## 研究问题\n{topic}\n\n## 意图分析\n{intent_analysis}\n\n## 章节安排\n{chapter_contents}\n\n## 已筛选的证据摘要及出处\n{context}\n\n## 针对各问题的证据信息\n{extractions}\n\n## 可引用的来源清单\n{literatures}\n\n根据以上上下文写作。信息不足时明确回答“证据不足，无法回答”，不要补造。\n每个部分在句末标注最支持它的来源，仅能使用本次上下文提供的原编号，如[1]、[1,2]。\n保留编号，不按出现顺序重新编号，不使用上下文以外的引用或链接。\n用科学文章的风格、简洁句子和连贯段落直接输出Markdown正文。\n参考文献由程序根据实际使用编号生成，不要重建作者、年份、期刊或书目。\n'

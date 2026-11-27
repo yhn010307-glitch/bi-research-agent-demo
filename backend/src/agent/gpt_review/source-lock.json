@@ -1,0 +1,53 @@
+{
+  "upstream_commit": "3582a6841fe7dc801e2a34e34ee408641aea9bce",
+  "files": {
+    "reviewer.py": "multi_agents/agents/reviewer.py",
+    "reviser.py": "multi_agents/agents/reviser.py",
+    "utils/llms.py": "multi_agents/agents/utils/llms.py",
+    "utils/none_sentinels.py": "multi_agents/agents/utils/none_sentinels.py",
+    "utils/views.py": "multi_agents/agents/utils/views.py",
+    "draft_review.py": "multi_agents/agents/draft_review.py",
+    "memory/draft.py": "multi_agents/memory/draft.py"
+  },
+  "upstream_source_sha256": {
+    "multi_agents/agents/reviewer.py": "f508c6075b7c8fad00cbeacce301ac067ffde2e883c0e12f3c3be3844a47853e",
+    "multi_agents/agents/reviser.py": "4ecfb41e131ce5be14726e499f1f8f582c4dc3087048adf871984a88670af138",
+    "multi_agents/agents/utils/llms.py": "620a29948a3731c3c001ae4f760b2cd559ec78d9b2d461a7823cd5ee8d92f811",
+    "multi_agents/agents/utils/none_sentinels.py": "28993a2e8fef50fcebdce22c754fbb8f3cfee0bf90383c911a65ee2216c006d9",
+    "multi_agents/agents/utils/views.py": "b0267ce92403f1770f7ff759b5e4494f578764fafe8c4a5ac6fa3ab5f6f06c7e",
+    "multi_agents/agents/draft_review.py": "5f1a741839d9dfb8a0872101a2bc4450b7b7d92c78252e201235837e82b56c30",
+    "multi_agents/memory/draft.py": "7a85649512b974aeb41a4f11e43da429ec69660fdf96671fbda0873e33bf5ad6",
+    "multi_agents/agents/editor.py": "ecf5148927bafb5751a95860c07bab36254cda14669e331e5022b638eb5aa903"
+  },
+  "import_replacements": {
+    "utils/llms.py": {
+      "from loguru import logger": "from ..dependencies import logger",
+      "from gpt_researcher.config.config import Config": "from ..dependencies import Config",
+      "from gpt_researcher.utils.llm import create_chat_completion": "from ..dependencies import create_chat_completion"
+    }
+  },
+  "extracted_methods": {
+    "native_editor.py": {
+      "source": "multi_agents/agents/editor.py",
+      "class": "EditorAgent",
+      "methods": [
+        "_create_workflow",
+        "_route_draft_review"
+      ]
+    }
+  },
+  "adapted_sha256": {
+    "reviewer.py": "f508c6075b7c8fad00cbeacce301ac067ffde2e883c0e12f3c3be3844a47853e",
+    "reviser.py": "4ecfb41e131ce5be14726e499f1f8f582c4dc3087048adf871984a88670af138",
+    "utils/llms.py": "ad9ae75737eabcb54fccfd57c03ea48ba95840f131607abd8f6a1e91cad90529",
+    "utils/none_sentinels.py": "28993a2e8fef50fcebdce22c754fbb8f3cfee0bf90383c911a65ee2216c006d9",
+    "utils/views.py": "b0267ce92403f1770f7ff759b5e4494f578764fafe8c4a5ac6fa3ab5f6f06c7e",
+    "draft_review.py": "5f1a741839d9dfb8a0872101a2bc4450b7b7d92c78252e201235837e82b56c30",
+    "memory/draft.py": "7a85649512b974aeb41a4f11e43da429ec69660fdf96671fbda0873e33bf5ad6",
+    "native_editor.py": "dec3b22f67716b26e0bd90d14baf54c04bf07a07626e5b0e3bb230e6e02546ee"
+  },
+  "license_source": "vendor/gpt-researcher/LICENSE",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "model_calls": 0,
+  "network_calls": 0
+}

@@ -1,0 +1,39 @@
+{
+  "upstream_commit": "3582a6841fe7dc801e2a34e34ee408641aea9bce",
+  "upstream_source_sha256": {
+    "gpt_researcher/mcp/tool_selector.py": "ff9f8d66fb521a9abfe662eab704fd530161d4fdfdbdcf34b459bdc3cf0b1e48",
+    "gpt_researcher/mcp/research.py": "cf9ce4e3b3988cb99a9d1cb75f32f62477028c87395ed8a45522a13db88543c3",
+    "gpt_researcher/prompts.py": "f6364087be42bb7e1b913c89ea7943a039331939fa25c89dfe340b618c68346d",
+    "gpt_researcher/skills/researcher.py": "7b2558a28719e1d23e2d1d0bb66007cf735ff91017a615a245f44833bc809c6e",
+    "gpt_researcher/config/config.py": "8ce6acf42951a2d2134dd9d97b73a67798f4a034308be3d66a188a4040afcbda"
+  },
+  "import_replacements": {
+    "tool_selector.py": {
+      "from ..prompts import PromptFamily": "from .prompts import PromptFamily",
+      "from ..utils.llm import create_chat_completion": "from .dependencies import create_chat_completion"
+    },
+    "research.py": {
+      "from ..prompts import PromptFamily": "from .prompts import PromptFamily",
+      "from ..llm_provider.generic.base import GenericLLMProvider": "from .dependencies import GenericLLMProvider"
+    }
+  },
+  "prompt_methods": [
+    "generate_mcp_tool_selection_prompt",
+    "generate_mcp_research_prompt"
+  ],
+  "context_methods": [
+    "_combine_mcp_and_web_context"
+  ],
+  "config_methods": [
+    "convert_env_value"
+  ],
+  "adapted_sha256": {
+    "tool_selector.py": "1161272939425f3a0bb15165147f11026428439118ced81bb96520851f6355d4",
+    "research.py": "768cf852d2232c923be4127f018bb68fbb7c141e1b12de1caa80f45a4fe8e315",
+    "prompts.py": "7bc2da28cca017710345524c9664b1c04b1b5fb67900f20b33b8161dccca8619",
+    "context.py": "002fee780fcaac90073f712fb618ff7b53fbf0bb7070ec69fb689814bb3118b7",
+    "config_value.py": "7803b1a34f32ea731ed6c65bfa3a942155afaaef0524ebb4b675c4000a7d3499"
+  },
+  "model_calls": 0,
+  "network_calls": 0
+}
