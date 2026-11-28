@@ -1,61 +1,86 @@
-# BI Research Agent · 科研报告助手
+# BI Research Agent · 脑信息学综述助手
 
-输入研究题目，跟着研究动态查看取证进度，在同一页阅读和下载带来源的报告。给任务附上写作要求后，Agent 还会审阅初稿，把具体修改意见交回写作环节。
+输入一个研究主题，把不同论文的研究对象、方法和指标整理成带出处的综述。你可以指定来源和写作要求，查看审阅意见如何改变初稿，再围绕同一份报告继续追问。
 
-[观看演示](#研究演示) · [工作流程](#工作流程) · [本地运行](docs/quickstart.md) · [案例与评测](examples/evidence.json)
+**Python · FastAPI · LangChain · LangGraph · SQLite · Vue 3**
 
-## 研究演示
+[试一个视神经萎缩混合检索问题](docs/quickstart.md#视神经萎缩的混合检索) · [阅读历史报告与来源核对](examples/motor-imagery-report.md) · [30 秒历史操作录屏（MP4）](https://raw.githubusercontent.com/yhn010307-glitch/bi-research-agent-demo/main/media/agent-demo.mp4) · [本地运行](docs/quickstart.md)
 
-**两种运动想象解码方法给出的数字，能直接比较吗？** 从首页输入研究主题，随后打开带写作要求的历史任务。跟着两轮审阅和修订，查看终稿怎样区分两项指标，再核对三篇来源论文的 DOI，下载 Markdown 报告。
+## 产品预览
 
-<a href="#完整录屏"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/agent-cover.jpg"><img src="media/agent-preview.gif" alt="从研究首页输入主题，在报告中阅读方法比较与取证结果" width="800"></picture></a>
+### 从一个研究问题开始
 
-[播放完整录屏 · 30 秒](#完整录屏) · [查看这份任务的审阅记录](examples/evidence.json)
+**放疗后出现视神经萎缩的研究，怎样记录视力变化和视神经结构改变？** 图中已填写这个问题，选中“BI 期刊与网络”，任务尚未提交。要让两路都参与检索，需先接入含相关论文的兼容本地索引，并将“指定来源”留空。[混合检索配置与文献示例](docs/quickstart.md#视神经萎缩的混合检索)
 
-## 一条审阅意见怎样改变报告
+![研究首页中已输入视神经萎缩文献问题，搜索范围为 BI 期刊与网络](media/research-topic.png)
 
-| 初稿 | 审阅意见 | 终稿补上的解释 |
+### 查看两轮审阅如何推进
+
+下面两张图来自已完成的**运动想象解码研究**。它的写作要求包括说明哪些指标或人群不能直接比较。“动态”面板依次显示初稿完成、收到意见、修订和重新送审。
+
+![历史研究的动态面板，显示初稿完成以及两轮修订后重新送审](media/research-review.png)
+
+### 阅读终稿，沿出处核对结论
+
+这份运动想象报告保留了论文 DOI。右上角可以下载 Markdown，或打开“问答”继续讨论当前报告。[阅读这份归档终稿及来源核对说明](examples/motor-imagery-report.md)
+
+![历史报告的正文、论文 DOI，以及右上角的下载和问答入口](media/research-report.png)
+
+## 核心能力
+
+| 开发问题 | 实现 |
+| --- | --- |
+| 一个研究题目如何拆开查？ | 模型从 LangChain 工具中选择搜索、页面读取等操作。系统用首批资料规划子问题，再逐题取证并记录对应的证据编号。[研究编排](backend/src/agent/research_conductor.py) · [工具接口](backend/src/agent/gpt_mcp/tool_adapter.py) |
+| 不同来源的材料怎样进入报告？ | 网络研究保留页面原文和来源，指定 URL 时直接读取给定资料。接入配套 BI 文献库后，可沿论文 ID、片段和 PDF 页码回溯本地材料。公开示例默认启用网络检索，本地检索另需配置文献库与索引。[证据记录](backend/src/agent/research_state.py) · [本地检索接口](backend/src/services/rag_client.py) |
+| 一份初稿如何按要求改到交付？ | 启用审阅且任务带有写作要求时，LangGraph 将稿件送交 Reviewer。需要修改时由 Reviser 根据意见改稿，再送复审。系统保存各轮稿件，区分审阅通过和达到修订上限。[审阅与修订](backend/src/agent/gpt_review/runtime.py) |
+| 页面刷新或继续追问时如何接回任务？ | FastAPI 通过 SSE 推送研究进度，断线重连可接回同一运行中的任务。SQLite 保存终稿和研究材料。追问时从当前会话选取相关材料，并带入最近最多 8 条对话消息。[会话与重连](backend/src/main.py) · [报告问答](backend/src/agent/chat_llm.py) |
+
+## 完整案例 · 两篇研究的数字能直接比较吗？
+
+研究任务要求按同类指标比较运动想象解码方法。下面是同一任务中一条意见带来的变化。
+
+| 初稿摘录 | 审阅意见摘录 | 终稿摘录 |
 | --- | --- | --- |
-| 两项研究的结果“不可直接换算”。 | 稿件“未具体说明哪些指标不能比”。 | 一项报告准确率，另一项报告成功率。评价指标和变化方向都不同，不能将数值直接加总。 |
+| “因任务类型、评估标准与数据集不同而不可直接换算” | “未具体说明哪些指标不能比” | “评估指标也不一致（准确率 vs. 成功率），因此无法进行数值比较或加总” |
 
-这份任务经历两轮修订，系统分别记录审阅已认可（`accepted`）和报告已保存（`saved`）。展开[历史任务摘录](examples/evidence.json)可以按顺序核对这三段文字。
+这项任务经过两轮修订。完整案例保留实际交付的模型原稿，并单列与论文摘要逐项核对的说明。[阅读完整案例](examples/motor-imagery-report.md) · [查看修订记录](examples/evidence.json)
 
-## 工作流程
+## 系统流程
 
 ```mermaid
-flowchart TD
-    Task["研究主题"] --> Evidence["网络取证或读取指定来源"]
-    Evidence --> Draft["根据来源形成初稿"]
-    Draft --> Gate{"已开启审阅且有写作要求？"}
-    Gate -->|否| Save["保存报告"]
-    Gate -->|是| Review["按要求审阅"]
-    Review -->|认可| Save
-    Review -->|仍有意见且达到上限| Save
-    Review -->|有意见且可继续| Revise["根据意见修订"]
-    Revise --> Review
+sequenceDiagram
+    participant U as 研究者
+    participant A as 研究助手
+    participant T as 检索与读取工具
+    participant R as Reviewer / Reviser
+    participant D as 会话存储
+    U->>A: 提交主题，可附来源和写作要求
+    A->>T: 获取来源材料
+    T-->>A: 返回原文及来源信息
+    A-->>U: 推送研究进度
+    opt 已启用审阅且有写作要求
+        A->>R: 提交初稿和写作要求
+        R->>R: 审稿，有意见时修订并复审
+        R-->>A: 返回稿件和审阅记录
+    end
+    A->>D: 保存终稿、材料和终态
+    A-->>U: 交付带引用的报告
+    U->>A: 围绕报告追问
+    D-->>A: 提供本会话报告、材料及对话历史
+    A-->>U: 基于现有材料回答
 ```
-
-- **取证。** 在普通网络研究中，Agent 选择搜索与页面读取工具，围绕子问题收集资料。用户给出指定 URL 时，系统优先读取这些来源。读页遇到可恢复的超时或 HTTP 状态时，等待一秒后重试同一 URL，最多尝试两次。[研究编排](backend/src/agent/research_conductor.py) · [页面读取](backend/src/services/search.py)
-- **审阅。** Reviewer 检查当前稿件是否满足写作要求。Reviser 按反馈改稿，再交回审阅。示例配置最多修订三次，首次认可和达到次数上限有不同的终止状态。[条件路由](backend/src/agent/gpt_review/draft_review.py) · [稿件记录](backend/src/agent/gpt_review/runtime.py)
-- **交付。** FastAPI 向 Vue 页面推送进度，SQLite 保存会话、工具调用和报告。完成后可以重新打开历史任务，也可以下载 Markdown。[服务入口](backend/src/main.py) · [报告页面](frontend/src/views/Research.vue)
 
 ## 评测
 
-| 问题 | 验证条件 | 结果 |
+| 验证什么 | 怎样验证 | 结果 |
 | --- | --- | --- |
-| 报告覆盖了多少写作要求？ | 50 个自建科研任务使用冻结来源，49 份终稿由独立模型按每稿 6 项要求评分。 | 满足 **281/294 项（95.58%）**。 |
-| 页面读取能从瞬时故障中恢复吗？ | 对 10 个 URL 设置 100 组成对受控场景，比较关闭与开启重试后，同一次逻辑调用能否取得目标页面的有效正文。 | 成功率由 **20% 升至 80%**。60 组可恢复的瞬时故障均在第二次尝试取得正文。 |
+| 终稿对写作要求的覆盖 | 50 个自建任务使用冻结来源，独立模型对 49 份终稿逐项评分，每稿 6 项要求。 | 满足 **281 / 294 项（95.58%）**。 |
+| 页面工具从瞬时故障中恢复的能力 | 在 10 个 URL 上构造 100 组成对受控场景，比较关闭和启用有界重试时，同一调用能否取得目标页面的有效正文。 | 最终成功率从 **20% 提升至 80%**。60 组可恢复故障均在第二次尝试取得正文。 |
 
-[评测摘要及案例](examples/evidence.json)
+[评测记录与统计口径](examples/evidence.json) · [页面读取的重试策略](backend/src/services/search.py)
 
 ## 本地运行
 
-按[启动指南](docs/quickstart.md)配置自己的模型密钥，依次启动 FastAPI 后端和 Vue 前端。打开 `http://127.0.0.1:5174/`，输入主题即可开始一次网络研究。
+按指南准备 Python 3.12、Node.js 20+ 和支持工具调用的模型密钥，启动 FastAPI 后端与 Vue 前端。普通网络研究从首页开始。要体验按独立写作要求审稿，指南提供了创建会话的完整请求示例。[安装与启动](docs/quickstart.md) · [运行带写作要求的研究](docs/quickstart.md#体验带写作要求的研究)
 
-要复现按独立写作要求审阅的流程，可用现有会话接口同时保存主题和要求，再打开同一会话的报告页。指南内附可直接使用的请求体。[带审阅的任务](docs/quickstart.md#体验带写作要求的研究) · [第三方来源与许可证](THIRD_PARTY_NOTICES.md)
-
-## 完整录屏
-
-https://github.com/user-attachments/assets/0d4d774c-677c-44dc-8aed-e779e8590149
-
-网页操作实录。片中的审阅结果和报告来自同一份已存档的任务，该任务带有独立写作要求。[下载 MP4](https://raw.githubusercontent.com/yhn010307-glitch/bi-research-agent-demo/main/media/agent-demo.mp4)
+研究流程适配 GPT Researcher，BI 集成提供文献检索接口、会话存储、进度推送和报告工作台。[开源来源与许可证](THIRD_PARTY_NOTICES.md)
